@@ -1,79 +1,98 @@
-import { StatusBar } from 'expo-status-bar';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-
-const menu = [
-  { icon: '📖', label: 'Bible' },
-  { icon: '🙏', label: 'Prières' },
-  { icon: '👥', label: 'Groupes' },
-  { icon: '🎥', label: 'Vidéos' },
-  { icon: '📅', label: 'Événements' },
-  { icon: '💬', label: 'Messages' },
-];
-
-const posts = [
-  { name: 'Pasteur Ilunga', time: 'Il y a 2 h', text: 'Que la paix du Seigneur soit avec vous. Retrouvons-nous ce dimanche pour le culte de louange.' },
-  { name: 'Groupe Jeunesse', time: 'Il y a 5 h', text: 'Répétition de la chorale samedi à 15h. Venez nombreux, invitez un ami.' },
-];
-
-export default function App() {
+import React, {useState} from 'react';
+import {View, Text, ScrollView, TouchableOpacity, StyleSheet, StatusBar} from 'react-native';
+const BLEU = '#0B3D91';
+const OR = '#F5B301';
+function Accueil() {
   return (
-    <View style={styles.container}>
-      <StatusBar style="light" />
-      <View style={styles.header}>
-        <Text style={styles.logo}>✝ LineCherch</Text>
-        <Text style={styles.subtitle}>Maison de prière Cherch</Text>
+    <ScrollView style={s.page}>
+      <View style={s.verset}>
+        <Text style={s.versetTitre}>✝ VERSET DU JOUR</Text>
+        <Text style={s.versetTexte}>« Je puis tout par celui qui me fortifie. »</Text>
+        <Text style={s.versetRef}>Philippiens 4:13</Text>
       </View>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.verse}>
-          <Text style={styles.verseTitle}>Verset du jour</Text>
-          <Text style={styles.verseText}>« Je puis tout par celui qui me fortifie. »</Text>
-          <Text style={styles.verseRef}>Philippiens 4:13</Text>
-        </View>
-        <View style={styles.grid}>
-          {menu.map((item) => (
-            <TouchableOpacity key={item.label} style={styles.card}>
-              <Text style={styles.icon}>{item.icon}</Text>
-              <Text style={styles.label}>{item.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-        <Text style={styles.section}>Publications</Text>
-        {posts.map((post) => (
-          <View key={post.name} style={styles.post}>
-            <Text style={styles.postName}>{post.name}</Text>
-            <Text style={styles.postTime}>{post.time}</Text>
-            <Text style={styles.postText}>{post.text}</Text>
-            <View style={styles.actions}>
-              <Text style={styles.action}>❤ Aimer</Text>
-              <Text style={styles.action}>💬 Commenter</Text>
-              <Text style={styles.action}>↗ Partager</Text>
-            </View>
-          </View>
+      <View style={s.rangee}>
+        {['📖 Bible','🙏 Prières','👥 Groupes','🎵 Louange'].map(x=>(
+          <View key={x} style={s.carte}><Text style={s.carteTexte}>{x}</Text></View>
         ))}
-      </ScrollView>
+      </View>
+      <Text style={s.section}>Publications</Text>
+      <View style={s.post}>
+        <Text style={s.auteur}>👤 Pasteur Ilunga</Text>
+        <Text>Bienvenue sur LineCherch ! Que Dieu vous bénisse 🙏</Text>
+        <Text style={s.actions}>❤️ J'aime    💬 Commenter    🔁 Partager</Text>
+      </View>
+      <View style={s.post}>
+        <Text style={s.auteur}>👤 Sœur Marie</Text>
+        <Text>Merci Seigneur pour cette journée de grâce ✨</Text>
+        <Text style={s.actions}>❤️ J'aime    💬 Commenter    🔁 Partager</Text>
+      </View>
+    </ScrollView>
+  );
+}
+function EcranSimple({titre, texte}: {titre: string, texte: string}) {
+  return (
+    <View style={s.centre}>
+      <Text style={s.grandTitre}>{titre}</Text>
+      <Text style={s.texteGris}>{texte}</Text>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#EEF3F8' },
-  header: { backgroundColor: '#1565C0', paddingTop: 55, paddingBottom: 22, paddingHorizontal: 20 },
-  logo: { color: '#fff', fontSize: 30, fontWeight: 'bold' },
-  subtitle: { color: '#D6E8FA', fontSize: 15, marginTop: 4 },
-  content: { padding: 16, paddingBottom: 40 },
-  verse: { backgroundColor: '#0D47A1', borderRadius: 16, padding: 20 },
-  verseTitle: { color: '#BBDEFB', fontSize: 13, fontWeight: 'bold', textTransform: 'uppercase' },
-  verseText: { color: '#fff', fontSize: 20, fontWeight: '600', marginTop: 10, lineHeight: 28 },
-  verseRef: { color: '#BBDEFB', marginTop: 10, textAlign: 'right' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 16 },
-  card: { backgroundColor: '#fff', width: '31%', borderRadius: 14, paddingVertical: 18, alignItems: 'center', marginBottom: 12, elevation: 2 },
-  icon: { fontSize: 28 },
-  label: { marginTop: 8, fontSize: 13, fontWeight: '600', color: '#263238' },
-  section: { fontSize: 19, fontWeight: 'bold', color: '#102A43', marginTop: 10, marginBottom: 12 },
-  post: { backgroundColor: '#fff', borderRadius: 16, padding: 18, marginBottom: 14, elevation: 2 },
-  postName: { fontSize: 16, fontWeight: 'bold', color: '#1565C0' },
-  postTime: { color: '#78909C', fontSize: 12, marginTop: 2 },
-  postText: { color: '#37474F', fontSize: 15, lineHeight: 22, marginTop: 12 },
-  actions: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 16, borderTopWidth: 1, borderTopColor: '#ECEFF1', paddingTop: 12 },
-  action: { color: '#1565C0', fontWeight: '600', fontSize: 13 },
+export default function App() {
+  const [ecran, setEcran] = useState('Accueil');
+  const onglets = [
+    {nom:'Accueil', icone:'🏠'},
+    {nom:'Bible', icone:'📖'},
+    {nom:'Groupes', icone:'👥'},
+    {nom:'Messages', icone:'💬'},
+    {nom:'Profil', icone:'👤'},
+  ];
+  return (
+    <View style={s.racine}>
+      <StatusBar backgroundColor={BLEU} barStyle="light-content" />
+      <View style={s.entete}>
+        <Text style={s.logo}>✝ LineCherch</Text>
+        <Text style={s.cloche}>🔔</Text>
+      </View>
+      <View style={{flex:1}}>
+        {ecran==='Accueil' && <Accueil />}
+        {ecran==='Bible' && <EcranSimple titre="📖 Bible" texte="Les livres de la Bible arrivent à la prochaine étape." />}
+        {ecran==='Groupes' && <EcranSimple titre="👥 Groupes" texte="Tes groupes d'église et de prière seront ici." />}
+        {ecran==='Messages' && <EcranSimple titre="💬 Messages" texte="Tes conversations seront ici." />}
+        {ecran==='Profil' && <EcranSimple titre="👤 Profil" texte="Ton compte LineCherch sera ici." />}
+      </View>
+      <View style={s.barre}>
+        {onglets.map(o=>(
+          <TouchableOpacity key={o.nom} style={s.onglet} onPress={()=>setEcran(o.nom)}>
+            <Text style={{fontSize:34}}>{o.icone}</Text>
+            <Text style={[s.ongletTexte, ecran===o.nom && s.ongletActif]}>{o.nom}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
+}
+const s = StyleSheet.create({
+  racine:{flex:1, backgroundColor:'#F2F4F8'},
+  entete:{backgroundColor:BLEU, paddingTop:40, padding:16, flexDirection:'row', justifyContent:'space-between', alignItems:'center'},
+  logo:{color:'#fff', fontSize:22, fontWeight:'bold'},
+  cloche:{fontSize:20},
+  page:{flex:1, padding:14},
+  verset:{backgroundColor:BLEU, borderRadius:16, padding:18},
+  versetTitre:{color:OR, fontWeight:'bold', marginBottom:8},
+  versetTexte:{color:'#fff', fontSize:19, fontStyle:'italic'},
+  versetRef:{color:'#DCE6F5', marginTop:8, textAlign:'right'},
+  rangee:{flexDirection:'row', flexWrap:'wrap', justifyContent:'space-between', marginTop:14},
+  carte:{backgroundColor:'#fff', width:'48%', borderRadius:14, padding:18, marginBottom:12, alignItems:'center'},
+  carteTexte:{fontSize:16, fontWeight:'600'},
+  section:{fontSize:18, fontWeight:'bold', marginVertical:8},
+  post:{backgroundColor:'#fff', borderRadius:14, padding:16, marginBottom:12},
+  auteur:{fontWeight:'bold', marginBottom:6},
+  actions:{color:'#666', marginTop:12},
+  centre:{flex:1, alignItems:'center', justifyContent:'center', padding:24},
+  grandTitre:{fontSize:30, fontWeight:'bold', color:BLEU, marginBottom:10},
+  texteGris:{color:'#666', textAlign:'center', fontSize:16},
+  barre:{flexDirection:'row', backgroundColor:'#fff', borderTopWidth:2, borderTopColor:'#DDD', paddingVertical:16},
+  onglet:{flex:1, alignItems:'center'},
+  ongletTexte:{fontSize:14, color:'#888', marginTop:4},
+  ongletActif:{color:BLEU, fontWeight:'bold'},
 });
