@@ -18,6 +18,8 @@ export default function App() {
   const [inscription, setInscription] = useState(false);
   const [texte, setTexte] = useState('');
   const [posts, setPosts] = useState<any[]>([]);
+  const [ouvert, setOuvert] = useState<string | null>(null);
+  const [commentaires, setCommentaires] = useState<any>({});
 
   useEffect(() => onAuthStateChanged(auth, (u) => { setUser(u); setChargement(false); }), []);
 
@@ -45,6 +47,7 @@ export default function App() {
       auteurId: user.uid,
       texte: texte.trim(),
       likes: [],
+      commentaires: [],
       createdAt: serverTimestamp(),
     });
     setTexte('');
@@ -54,6 +57,19 @@ export default function App() {
     const ref = doc(db, 'posts', p.id);
     if (p.likes?.includes(user.uid)) await updateDoc(ref, { likes: arrayRemove(user.uid) });
     else await updateDoc(ref, { likes: arrayUnion(user.uid) });
+  };
+
+  const commenter = async (p: any) => {
+    const t = (commentaires[p.id] || '').trim();
+    if (!t) return;
+    await updateDoc(doc(db, 'posts', p.id), {
+      commentaires: arrayUnion({
+        auteur: user.displayName || 'Membre',
+        texte: t,
+        date: Date.now(),
+      })
+    });
+    setCommentaires({ ...commentaires, [p.id]: '' });
   };
 
   if (chargement) return <View style={s.centre}><ActivityIndicator size="large" color={BLEU} /></View>;
@@ -103,11 +119,41 @@ export default function App() {
               <View key={p.id} style={s.carte}>
                 <Text style={{ fontWeight: 'bold', color: BLEU }}>{p.auteur}</Text>
                 <Text style={{ marginVertical: 8, fontSize: 16 }}>{p.texte}</Text>
-                <TouchableOpacity onPress={() => aimer(p)}>
-                  <Text style={{ color: p.likes?.includes(user.uid) ? BLEU2 : '#65676B', fontWeight: 'bold' }}>
-                    👍 J'aime ({p.likes?.length || 0})
-                  </Text>
-                </TouchableOpacity>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <TouchableOpacity onPress={() => aimer(p)}>
+                    <Text style={{ color: p.likes?.includes(user.uid) ? BLEU2 : '#65676B', fontWeight: 'bold' }}>
+                      👍 J'aime ({p.likes?.length || 0})
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => setOuvert(ouvert === p.id ? null : p.id)}>
+                    <Text style={{ color: '#65676B', fontWeight: 'bold' }}>
+                      💬 Commentaires ({p.commentaires?.length || 0})
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                {ouvert === p.id && (
+                  <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: '#E4E6EB', paddingTop: 10 }}>
+                    {(p.commentaires || []).map((c: any, i: number) => (
+                      <View key={i} style={s.commentaire}>
+                        <Text style={{ fontWeight: 'bold', color: BLEU, fontSize: 13 }}>{c.auteur}</Text>
+                        <Text>{c.texte}</Text>
+                      </View>
+                    ))}
+                    {(p.commentaires || []).length === 0 && (
+                      <Text style={{ color: '#65676B', marginBottom: 8 }}>Aucun commentaire. Écris le premier 🙏</Text>
+                    )}
+                    <TextInput
+                      style={s.champ}
+                      placeholder="Écris un commentaire..."
+                      value={commentaires[p.id] || ''}
+                      onChangeText={(t) => setCommentaires({ ...commentaires, [p.id]: t })}
+                    />
+                    <TouchableOpacity style={s.bouton} onPress={() => commenter(p)}>
+                      <Text style={s.boutonTexte}>Commenter</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
               </View>
             ))}
           </View>
@@ -142,5 +188,6 @@ const s = StyleSheet.create({
   onglet: { flex: 1, alignItems: 'center', paddingVertical: 12 },
   ongletActif: { borderBottomWidth: 3, borderBottomColor: BLEU2 },
   carte: { backgroundColor: '#fff', margin: 10, padding: 14, borderRadius: 10 },
+  commentaire: { backgroundColor: '#F0F2F5', borderRadius: 10, padding: 10, marginBottom: 8 },
   bas: { flexDirection: 'row', justifyContent: 'space-around', backgroundColor: '#fff', paddingVertical: 14, borderTopWidth: 1, borderTopColor: '#ddd' },
 });
